@@ -1,5 +1,6 @@
 import copy
 import json
+import re
 import shutil
 import subprocess
 import unittest
@@ -96,6 +97,30 @@ class WellnessTests(unittest.TestCase):
             target=dest/"combined.html"
             self.assertEqual(main([str(ROOT/"data"/"demo.csv"),"--wellness",well,"--format","html","-o",str(target)]),0)
             self.assertIn("mentor-form",target.read_text())
+
+    @unittest.skipUnless(shutil.which("node"),"Node not available for optional DOM wiring smoke test")
+    def test_generated_form_wires_session_updates(self):
+        html=render_wellness_page(evaluate_wellness(self.payload))
+        script=re.search(r"<script>(.*?)</script>",html,re.S).group(1)
+        # Minimal DOM/form harness invokes the exact handler emitted in the report.
+        harness="""
+let callback=null;
+const form={addEventListener:(event,fn)=>{ if(event!=="submit")throw Error("wrong event"); callback=fn; }};
+const elements={"mentor-form":form,"mentor-action":{},"mentor-because":{},"mentor-state":{}};
+const document={getElementById:(id)=>elements[id]};
+class FormData { get(key){ return ({event:"reading",mood:"",hunger:"1",energy:"4",focus:"1"})[key]; } }
+"""
+        verify="""
+if(!callback)throw Error("handler not attached");
+let cancelled=false;callback({currentTarget:form,preventDefault:()=>{cancelled=true}});
+if(!cancelled)throw Error("form did not prevent submission");
+console.log(JSON.stringify([elements["mentor-action"].textContent,elements["mentor-because"].textContent,elements["mentor-state"].textContent]));
+"""
+        action,because,state=json.loads(subprocess.check_output(["node","-e",harness+script+verify],text=True))
+        self.assertEqual(action,LOW_FOCUS_ACTION)
+        self.assertIn("Focus was rated",because)
+        self.assertIn("reading",state)
+        self.assertIn("Self-reported; not saved",state)
 
     @unittest.skipUnless(shutil.which("node"),"Node not available for optional browser logic parity")
     def test_javascript_route_matches_python_cases(self):
