@@ -162,7 +162,9 @@ def analyze(days):
     days = sorted(days, key=lambda d: d.day)
     recover = readiness(days)
     load = load_context(days)
+    from .periods import calendar_views
     return {
+        "calendar_views": calendar_views(days),
         "as_of": days[-1].day.isoformat(),
         "record_count": len(days),
         "readiness": recover,

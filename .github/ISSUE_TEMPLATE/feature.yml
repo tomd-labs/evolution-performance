@@ -1,0 +1,24 @@
+name: Feature or research proposal
+description: Suggest an analytics, data quality, or usability improvement
+title: "[Proposal] "
+body:
+  - type: textarea
+    id: purpose
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Reproducible synthetic example or acceptance criteria
+      description: Do not include personal data or credentials.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safeguards
+    attributes:
+      label: Project safeguards
+      options:
+        - label: This proposal does not require real health records or secrets.
+          required: true
