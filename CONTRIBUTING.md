@@ -1,6 +1,6 @@
 # Contributing to Evolution Performance
 
-Welcome! This project explores transparent cycling and recovery analytics while keeping athlete data local. No proprietary exports, tokens, or personal health information are needed to contribute.
+Welcome! This project explores transparent everyday wellness preparation, cycling and recovery analytics while keeping athlete data local. No proprietary exports, tokens, or personal health information are needed to contribute.
 
 ## Quick start
 
@@ -8,7 +8,8 @@ Welcome! This project explores transparent cycling and recovery analytics while 
 2. Use Python 3.10 or newer. No extra packages are required.
 3. Run `python3 -m unittest discover -s tests -v`.
 4. Generate an offline report: `python3 -m performance_lab data/long_demo.csv --format html -o outputs/report.html`.
-5. Open the report locally and inspect the date boundaries, coverage and trend labels.
+5. Generate a mentor preview: `python3 -m performance_lab --wellness data/wellness_demo.json --format html -o outputs/mentor.html`.
+6. Open the reports locally; verify date boundaries, coverage, source labels, and mentor form behavior.
 
 ## Contribution principles
 
@@ -22,6 +23,8 @@ Welcome! This project explores transparent cycling and recovery analytics while 
 
 | Suggested issue | Scope | Definition of done |
 |---|---|---|
+| Add a wellness context fixture | Small | Provide one synthetic example with missing same-day self-report and test the uncertainty labels. |
+| Improve local mentor accessibility | Small | Verify keyboard navigation and live-region status when selecting different contexts. |
 | Add a CSV header error hint | Small | Distinguish missing required columns and unknown extras; add tests. |
 | Add an ISO-week boundary QA fixture | Small | Include December/January crossover and leap-year tests; verify the timeline. |
 | Improve keyboard navigation of calendar panels | Small | Verify focus styles and native details/summary behavior without JavaScript. |

@@ -11,7 +11,7 @@ def display(value):
     return "—" if value is None else escape(str(value))
 
 
-def chart(rows, key):
+def chart(rows, key, labels=LABELS):
     """Position points by calendar-day offset, breaking lines across absent dates."""
     if not rows:
         return "<p>No measurements available.</p>"
@@ -34,7 +34,7 @@ def chart(rows, key):
     dots = "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2"><title>{escape(day.isoformat())}: {val:g}</title></circle>'
                    for (x,y),(day,val) in zip(points,values))
     last_value = values[-1][1]
-    return f'''<svg viewBox="0 0 360 150" role="img" aria-label="{LABELS[key]} trend, {len(values)} measurements, from {lo:g} to {hi:g}">
+    return f'''<svg viewBox="0 0 360 150" role="img" aria-label="{escape(labels[key])} trend, {len(values)} measurements, from {lo:g} to {hi:g}">
     <path d="M16 20H344 M16 66H344 M16 112H344" stroke="#293d50" stroke-dasharray="4 6"/>
     <g fill="none" stroke="#58d8c9" stroke-width="2" stroke-linejoin="round">{"".join(segments)}</g>
     <g fill="#58d8c9">{dots}</g>
@@ -76,6 +76,10 @@ def _period_panel(periods, frequency):
 
 
 def render_html(report):
+    from .mentor import MENTOR_STYLE, TITLE, VISION, render_mentor, render_wellness_page
+    if "series" not in report:
+        return render_wellness_page(report["wellness"])
+    mentor = render_mentor(report["wellness"]) if "wellness" in report else ""
     rows = report["series"]
     rec = report["recommendation"]
     score = report["readiness"]["score"]
@@ -116,10 +120,10 @@ def render_html(report):
     .coverage{{width:64px;height:6px;background:#2c4359;border-radius:8px;margin:3px 0 7px;overflow:hidden}}
     .coverage>div{{height:100%;background:#58d8c9}}
     footer{{color:#a6b8ca;font-size:13px}}@media(max-width:560px){{main{{padding:16px}}h1{{font-size:27px}}table{{font-size:12px}}}}
-    </style></head><body><main><header><span class="pill">EVOLUTION / PERFORMANCE</span><h1>Performance overview</h1>
+    {MENTOR_STYLE}</style></head><body><main><header><span class="pill">EVOLUTION / PERFORMANCE</span><h1>{TITLE}</h1><p class="muted">{VISION}</p>
     <div class="muted">{escape(rows[0]['date'])} – {escape(report['as_of'])} · {report['record_count']}/{extent_days} recorded days
-    ({global_coverage}%) · Offline analytics</div></header>
-    <section class="kpis"><div><small>Readiness heuristic</small><strong>{display(score)}</strong><span>Against personal 14-day baseline</span></div>
+    ({global_coverage}%) · Cycling dataset · Offline analytics</div></header>{mentor}
+    <section><h2>Cycling performance</h2></section><section class="kpis"><div><small>Readiness heuristic</small><strong>{display(score)}</strong><span>Against personal 14-day baseline</span></div>
     <div><small>Training load ratio</small><strong>{display(report['training_load']['recent_vs_prior_ratio'])}</strong><span>7 days vs prior 28 days</span></div>{trend_cards}</section>
     <section class="recommendation"><span class="pill">TODAY'S ACTION</span><h2>{escape(rec['label'])}</h2>
     <p>{escape(rec['action'])}</p><p class="muted">{escape(rec['reason'])}</p></section>

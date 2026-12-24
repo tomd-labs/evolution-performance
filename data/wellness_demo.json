@@ -1,0 +1,442 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-11-09",
+  "daily": [
+    {
+      "date": "2026-11-01",
+      "observations": {
+        "sleep_hours": {
+          "value": 7.2,
+          "source": "synthetic_device"
+        },
+        "activity_minutes": {
+          "value": 30,
+          "source": "synthetic_device"
+        },
+        "heart_rate_bpm": {
+          "value": 62,
+          "source": "synthetic_device"
+        },
+        "hrv_ms": {
+          "value": 51,
+          "source": "synthetic_device"
+        },
+        "stress_score": {
+          "value": 32,
+          "source": "synthetic_device"
+        },
+        "mood": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "hunger": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        },
+        "energy": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "focus": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "water_ml": {
+          "value": 800,
+          "source": "synthetic_self_report"
+        },
+        "meals_logged": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        }
+      }
+    },
+    {
+      "date": "2026-11-02",
+      "observations": {
+        "sleep_hours": {
+          "value": 7.5,
+          "source": "synthetic_device"
+        },
+        "activity_minutes": {
+          "value": 35,
+          "source": "synthetic_device"
+        },
+        "heart_rate_bpm": {
+          "value": 63,
+          "source": "synthetic_device"
+        },
+        "hrv_ms": {
+          "value": 52,
+          "source": "synthetic_device"
+        },
+        "stress_score": {
+          "value": 36,
+          "source": "synthetic_device"
+        },
+        "mood": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "hunger": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        },
+        "energy": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "focus": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "water_ml": {
+          "value": 850,
+          "source": "synthetic_self_report"
+        },
+        "meals_logged": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        }
+      }
+    },
+    {
+      "date": "2026-11-03",
+      "observations": {
+        "sleep_hours": {
+          "value": 7.8,
+          "source": "synthetic_device"
+        },
+        "activity_minutes": {
+          "value": 40,
+          "source": "synthetic_device"
+        },
+        "heart_rate_bpm": {
+          "value": 64,
+          "source": "synthetic_device"
+        },
+        "hrv_ms": {
+          "value": 53,
+          "source": "synthetic_device"
+        },
+        "stress_score": {
+          "value": 40,
+          "source": "synthetic_device"
+        },
+        "mood": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "hunger": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        },
+        "energy": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "focus": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "meals_logged": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        }
+      }
+    },
+    {
+      "date": "2026-11-04",
+      "observations": {
+        "sleep_hours": {
+          "value": 7.2,
+          "source": "synthetic_device"
+        },
+        "activity_minutes": {
+          "value": 45,
+          "source": "synthetic_device"
+        },
+        "heart_rate_bpm": {
+          "value": 65,
+          "source": "synthetic_device"
+        },
+        "stress_score": {
+          "value": 32,
+          "source": "synthetic_device"
+        },
+        "mood": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "hunger": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        },
+        "energy": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "focus": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "water_ml": {
+          "value": 950,
+          "source": "synthetic_self_report"
+        },
+        "meals_logged": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        }
+      }
+    },
+    {
+      "date": "2026-11-05",
+      "observations": {
+        "sleep_hours": {
+          "value": 7.5,
+          "source": "synthetic_device"
+        },
+        "activity_minutes": {
+          "value": 30,
+          "source": "synthetic_device"
+        },
+        "heart_rate_bpm": {
+          "value": 62,
+          "source": "synthetic_device"
+        },
+        "hrv_ms": {
+          "value": 55,
+          "source": "synthetic_device"
+        },
+        "stress_score": {
+          "value": 36,
+          "source": "synthetic_device"
+        },
+        "mood": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "hunger": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        },
+        "energy": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "focus": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "water_ml": {
+          "value": 1000,
+          "source": "synthetic_self_report"
+        },
+        "meals_logged": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        }
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "observations": {
+        "sleep_hours": {
+          "value": 7.8,
+          "source": "synthetic_device"
+        },
+        "activity_minutes": {
+          "value": 35,
+          "source": "synthetic_device"
+        },
+        "heart_rate_bpm": {
+          "value": 63,
+          "source": "synthetic_device"
+        },
+        "hrv_ms": {
+          "value": 51,
+          "source": "synthetic_device"
+        },
+        "stress_score": {
+          "value": 40,
+          "source": "synthetic_device"
+        },
+        "mood": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "hunger": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        },
+        "energy": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "focus": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "water_ml": {
+          "value": 1050,
+          "source": "synthetic_self_report"
+        },
+        "meals_logged": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        }
+      }
+    },
+    {
+      "date": "2026-11-07",
+      "observations": {
+        "sleep_hours": {
+          "value": 7.2,
+          "source": "synthetic_device"
+        },
+        "activity_minutes": {
+          "value": 40,
+          "source": "synthetic_device"
+        },
+        "heart_rate_bpm": {
+          "value": 64,
+          "source": "synthetic_device"
+        },
+        "hrv_ms": {
+          "value": 52,
+          "source": "synthetic_device"
+        },
+        "stress_score": {
+          "value": 32,
+          "source": "synthetic_device"
+        },
+        "mood": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "hunger": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        },
+        "energy": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "focus": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "water_ml": {
+          "value": 1100,
+          "source": "synthetic_self_report"
+        },
+        "meals_logged": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        }
+      }
+    },
+    {
+      "date": "2026-11-08",
+      "observations": {
+        "sleep_hours": {
+          "value": 7.5,
+          "source": "synthetic_device"
+        },
+        "activity_minutes": {
+          "value": 45,
+          "source": "synthetic_device"
+        },
+        "heart_rate_bpm": {
+          "value": 65,
+          "source": "synthetic_device"
+        },
+        "hrv_ms": {
+          "value": 53,
+          "source": "synthetic_device"
+        },
+        "stress_score": {
+          "value": 36,
+          "source": "synthetic_device"
+        },
+        "mood": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "hunger": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        },
+        "energy": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "focus": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "water_ml": {
+          "value": 1150,
+          "source": "synthetic_self_report"
+        },
+        "meals_logged": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        }
+      }
+    },
+    {
+      "date": "2026-11-09",
+      "observations": {
+        "sleep_hours": {
+          "value": 6.4,
+          "source": "synthetic_device"
+        },
+        "activity_minutes": {
+          "value": 22,
+          "source": "synthetic_device"
+        },
+        "heart_rate_bpm": {
+          "value": 65,
+          "source": "synthetic_device"
+        },
+        "hrv_ms": {
+          "value": 49,
+          "source": "synthetic_device"
+        },
+        "stress_score": {
+          "value": 46,
+          "source": "synthetic_device"
+        },
+        "mood": {
+          "value": 3,
+          "source": "synthetic_self_report"
+        },
+        "hunger": {
+          "value": 4,
+          "source": "synthetic_self_report"
+        },
+        "energy": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        },
+        "focus": {
+          "value": 3,
+          "source": "synthetic_self_report"
+        },
+        "water_ml": {
+          "value": 1200,
+          "source": "synthetic_self_report"
+        },
+        "meals_logged": {
+          "value": 2,
+          "source": "synthetic_self_report"
+        }
+      }
+    }
+  ],
+  "upcoming": {
+    "kind": "meeting"
+  }
+}

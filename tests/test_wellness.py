@@ -1,0 +1,114 @@
+import copy
+import json
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from performance_lab.wellness import (evaluate_wellness, read_wellness, validate_payload,
+                                      preparation, PREPARATION, HUNGER_ACTION,
+                                      LOW_ENERGY_ACTION, LOW_FOCUS_ACTION)
+from performance_lab.mentor import render_wellness_page, ROUTE_JS
+from performance_lab.analytics import read_days, analyze
+from performance_lab.report import render_html
+from performance_lab.cli import main
+
+ROOT=Path(__file__).resolve().parents[1]
+
+
+class WellnessTests(unittest.TestCase):
+    def setUp(self):
+        self.payload=read_wellness(ROOT/"data"/"wellness_demo.json")
+
+    def test_provenance_and_causal_uncertainty(self):
+        wellness=evaluate_wellness(self.payload)
+        sleep=next(item for item in wellness["possible_factors"] if item["metric"]=="sleep_hours")
+        self.assertEqual(sleep["value"],6.4)
+        self.assertEqual(sleep["source"],"synthetic_device")
+        self.assertEqual(sleep["prior_observations"],7)
+        self.assertIn("does not establish a cause",sleep["interpretation"])
+        self.assertIn("cannot infer emotions",wellness["uncertainty"])
+        self.assertEqual(wellness["preparation"]["action"],HUNGER_ACTION)
+
+    def test_mood_not_inferred_from_device(self):
+        payload=copy.deepcopy(self.payload)
+        del payload["daily"][-1]["observations"]["mood"]
+        wellness=evaluate_wellness(payload)
+        self.assertNotIn("mood",wellness["reported_state"])
+        self.assertIn("mood",wellness["missing_today"])
+
+    def test_reject_device_inferred_mood(self):
+        self.payload["daily"][-1]["observations"]["mood"]["source"]="synthetic_device"
+        with self.assertRaisesRegex(ValueError,"explicitly self-reported"):
+            validate_payload(self.payload)
+
+    def test_change_in_source_not_compared(self):
+        self.payload["daily"][-1]["observations"]["sleep_hours"]["source"]="manual_entry"
+        result=evaluate_wellness(self.payload)
+        sleep=next(item for item in result["possible_factors"] if item["metric"]=="sleep_hours")
+        self.assertNotIn("prior_7day_median",sleep)
+
+    def test_missing_day_does_not_reuse_past_ratings(self):
+        self.payload["as_of"]="2026-11-10"
+        result=evaluate_wellness(self.payload)
+        self.assertEqual(result["reported_state"],{})
+        self.assertEqual(result["possible_factors"],[])
+        self.assertEqual(result["preparation"]["action"],PREPARATION["meeting"])
+
+    def test_event_and_state_priority(self):
+        cases=[("meeting",{"hunger":4},HUNGER_ACTION),("reading",{"focus":1},LOW_FOCUS_ACTION),
+               ("social",{"energy":1},LOW_ENERGY_ACTION),("meal",{"hunger":4},PREPARATION["meal"]),
+               ("exercise",{},PREPARATION["exercise"])]
+        for event,state,expected in cases:
+            with self.subTest(event=event):
+                self.assertEqual(preparation(event,state)["action"],expected)
+
+    def test_validation_nonfinite_duplicate_future_and_unknown_event(self):
+        for change in ("nan","duplicate","future","unknown"):
+            p=copy.deepcopy(self.payload)
+            if change=="nan": p["daily"][-1]["observations"]["sleep_hours"]["value"]=float("nan")
+            if change=="duplicate": p["daily"].append(p["daily"][-1])
+            if change=="future": p["daily"][-1]["date"]="2099-01-01"
+            if change=="unknown": p["upcoming"]["kind"]="work"
+            with self.subTest(change=change):
+                with self.assertRaises(ValueError): validate_payload(p)
+
+    def test_html_standalone_and_combined(self):
+        wellness=evaluate_wellness(self.payload)
+        doc=render_wellness_page(wellness)
+        for field in ("Built for your next moment.","Performance Mentor","<form id=\"mentor-form\"",
+                      "synthetic_device","synthetic_self_report","No missing values are filled"):
+            self.assertIn(field,doc)
+        combined=analyze(read_days(ROOT/"data"/"demo.csv"))
+        combined["wellness"]=wellness
+        html=render_html(combined)
+        self.assertIn("Cycling performance",html)
+        self.assertIn("Weekly calendar analytics",html)
+        self.assertIn("mentor-form",html)
+
+    def test_cli_json_wellness_only_and_html_combined(self):
+        with TemporaryDirectory() as directory:
+            dest=Path(directory)
+            well=str(ROOT/"data"/"wellness_demo.json")
+            target=dest/"wellness.json"
+            self.assertEqual(main(["--wellness",well,"-o",str(target)]),0)
+            self.assertEqual(json.loads(target.read_text())["wellness"]["upcoming"]["kind"],"meeting")
+            target=dest/"combined.html"
+            self.assertEqual(main([str(ROOT/"data"/"demo.csv"),"--wellness",well,"--format","html","-o",str(target)]),0)
+            self.assertIn("mentor-form",target.read_text())
+
+    @unittest.skipUnless(shutil.which("node"),"Node not available for optional browser logic parity")
+    def test_javascript_route_matches_python_cases(self):
+        config={"events":PREPARATION,"hunger":HUNGER_ACTION,"lowEnergy":LOW_ENERGY_ACTION,"lowFocus":LOW_FOCUS_ACTION}
+        cases=[]
+        for event in PREPARATION:
+            for state in ({},{"hunger":4},{"energy":1},{"focus":2},{"hunger":3,"energy":4,"mood":1}):
+                cases.append([event,state])
+        script=ROUTE_JS+"\nconst c="+json.dumps(config)+";const cases="+json.dumps(cases)+";console.log(JSON.stringify(cases.map(([event,state])=>nextPreparation(event,state,c))));"
+        result=json.loads(subprocess.check_output(["node","-e",script],text=True))
+        for (event,state),(action,because) in zip(cases,result):
+            self.assertEqual({"action":action,"because":because},preparation(event,state))
+
+
+if __name__=="__main__":
+    unittest.main()

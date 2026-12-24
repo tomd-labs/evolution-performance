@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evolution Performance wellness input v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "as_of",
+    "daily",
+    "upcoming"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "daily": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "observations"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "observations": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sleep_hours": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "source"
+                ],
+                "description": "Sleep duration (h)",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 24
+                  },
+                  "source": {
+                    "enum": [
+                      "device_export",
+                      "manual_entry",
+                      "self_report",
+                      "synthetic_device",
+                      "synthetic_self_report"
+                    ]
+                  }
+                }
+              },
+              "activity_minutes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "source"
+                ],
+                "description": "Activity recorded (min)",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1440
+                  },
+                  "source": {
+                    "enum": [
+                      "device_export",
+                      "manual_entry",
+                      "self_report",
+                      "synthetic_device",
+                      "synthetic_self_report"
+                    ]
+                  }
+                }
+              },
+              "heart_rate_bpm": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "source"
+                ],
+                "description": "Heart rate (recorded value) (bpm)",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 20,
+                    "maximum": 250
+                  },
+                  "source": {
+                    "enum": [
+                      "device_export",
+                      "manual_entry",
+                      "self_report",
+                      "synthetic_device",
+                      "synthetic_self_report"
+                    ]
+                  }
+                }
+              },
+              "hrv_ms": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "source"
+                ],
+                "description": "Heart-rate variability (ms)",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 300
+                  },
+                  "source": {
+                    "enum": [
+                      "device_export",
+                      "manual_entry",
+                      "self_report",
+                      "synthetic_device",
+                      "synthetic_self_report"
+                    ]
+                  }
+                }
+              },
+              "stress_score": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "source"
+                ],
+                "description": "Device stress score (device-specific 0\u2013100)",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "source": {
+                    "enum": [
+                      "device_export",
+                      "manual_entry",
+                      "self_report",
+                      "synthetic_device",
+                      "synthetic_self_report"
+                    ]
+                  }
+                }
+              },
+              "mood": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "source"
+                ],
+                "description": "Mood (self-rating 1\u20135)",
+                "properties": {
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "source": {
+                    "enum": [
+                      "self_report",
+                      "synthetic_self_report"
+                    ]
+                  }
+                }
+              },
+              "hunger": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "source"
+                ],
+                "description": "Hunger (self-rating 1\u20135)",
+                "properties": {
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "source": {
+                    "enum": [
+                      "self_report",
+                      "synthetic_self_report"
+                    ]
+                  }
+                }
+              },
+              "focus": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "source"
+                ],
+                "description": "Focus (self-rating 1\u20135)",
+                "properties": {
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "source": {
+                    "enum": [
+                      "self_report",
+                      "synthetic_self_report"
+                    ]
+                  }
+                }
+              },
+              "energy": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "source"
+                ],
+                "description": "Energy (self-rating 1\u20135)",
+                "properties": {
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "source": {
+                    "enum": [
+                      "self_report",
+                      "synthetic_self_report"
+                    ]
+                  }
+                }
+              },
+              "water_ml": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "source"
+                ],
+                "description": "Water logged (mL logged)",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 20000
+                  },
+                  "source": {
+                    "enum": [
+                      "self_report",
+                      "synthetic_self_report"
+                    ]
+                  }
+                }
+              },
+              "meals_logged": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "source"
+                ],
+                "description": "Meals logged (meals logged)",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 30
+                  },
+                  "source": {
+                    "enum": [
+                      "self_report",
+                      "synthetic_self_report"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "upcoming": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "meeting",
+            "reading",
+            "social",
+            "meal",
+            "exercise"
+          ]
+        }
+      }
+    }
+  }
+}

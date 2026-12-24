@@ -1,20 +1,66 @@
 # Evolution Performance
 
-An offline, privacy-first cycling and fitness analytics prototype. It converts daily training and recovery measurements into a clear, reproducible report with personal-baseline comparisons. It is an original starter implementation, not a previously operating product.
+## Built for your next moment.
+
+A personal wellness mentor designed to connect body metrics, habits and how you feel with your next activity, helping you prepare for everyday life with greater energy, focus and balance.
+
+Evolution Performance is an original, experimental offline analytics and preparation prototype. It brings together everyday wellness observations, explicit self-reports and upcoming activities without treating device readings as emotions or proof of causation. Cycling and fitness analytics remain a useful subset.
 
 ## Try it
 
 Requires Python 3.10+; no third-party packages, credentials or network calls.
 
 ```sh
-python3 -m performance_lab data/long_demo.csv --format html --output outputs/report.html
+python3 -m performance_lab --wellness data/wellness_demo.json --format html --output outputs/mentor.html
+python3 -m performance_lab data/long_demo.csv --wellness data/wellness_demo.json --format html --output outputs/report.html
 python3 -m performance_lab data/long_demo.csv --output outputs/report.json
 python3 -m unittest discover -s tests -v
 ```
 
-Open the generated HTML report locally in your browser. It is responsive, standalone and includes interactive weekly, monthly and yearly calendar panels. The long demo spans two calendar years and deliberately includes missing measurement days. Regenerate it with `python3 scripts/generate_demo.py`.
+Open the generated HTML report locally in your browser. Try the Performance Mentor first: select meeting, reading, social, meal or exercise; enter your own mood, hunger, focus and energy ratings; choose Prepare for next moment. Selections live only in the current browser view and are not saved or transmitted. The avatar is an illustration, not a sensor, and suggestions use transparent local rules rather than a generative AI service.
 
-## Data model
+The combined report preserves the cycling feature set. It is responsive, standalone and includes interactive weekly, monthly and yearly calendar panels. The long demo spans two calendar years and deliberately includes missing measurement days. Regenerate it with `python3 scripts/generate_demo.py`.
+
+## Everyday wellness inputs (JSON)
+
+The [versioned JSON schema](schemas/wellness-v1.schema.json) and [synthetic example](data/wellness_demo.json) document the local input contract. Regenerate the fixture with `python3 scripts/generate_wellness_demo.py`. Both the cycling and wellness demo dates/values are fictional.
+
+| Group | Observations | Meaning |
+|---|---|---|
+| Body measurements | sleep hours, activity minutes, heart rate, HRV, device-specific stress score | Observed device/manual data, with explicit provenance |
+| Reported state | mood, hunger, focus, energy | Explicit integer 1–5 self-ratings, never inferred from physiology |
+| Habits | water volume and meal count logged | Explicitly self-reported, not hydration/nutrition diagnoses |
+| Upcoming activity | meeting, reading, social, meal, exercise | User-selected context |
+
+Each observation carries numeric `value` and a `source` category; e.g.:
+
+```json
+{
+  "schema_version": 1,
+  "as_of": "2026-11-09",
+  "daily": [
+    {"date": "2026-11-09", "observations": {
+      "sleep_hours": {"value": 6.4, "source": "synthetic_device"},
+      "energy": {"value": 2, "source": "synthetic_self_report"}
+    }}
+  ],
+  "upcoming": {"kind": "meeting"}
+}
+```
+
+Omit unavailable observations. The runtime validates the schema, rejects nonfinite values, rejects duplicate/future dates and prevents labeling a mood/hunger/focus/energy or habit observation as a device measurement. Source labels are source *categories*, not verified device IDs; same-category comparisons are a provisional prototype convention, not proof of identical measurement conditions. The current reference day is explicit and old ratings are never carried forward.
+
+### How the mentor works
+
+1. Display current source values, dates and origin categories. Charts separate sources and do not interpolate missing readings.
+2. When at least three prior observations exist within seven calendar days from the same source category, show the prior median and latest difference for measurement fields. Do not interpret these differences as causal or diagnostic.
+3. Offer **one** low-risk preparation suggestion: context default, or a transparent adjustment based on the user's current hunger, low energy or low focus rating. These thresholds are UI heuristics, not clinical thresholds. Mood and habits are available as context but not used to invent causes.
+4. Explain the basis, coverage and missing inputs. Physiological signals do not establish emotional state. A different input context can produce a different preparation suggestion.
+
+The interactive mentor and Python JSON report use matching rules. The browser UI updates its suggestion and provenance for session selections without rewriting the original source history. There are no external requests, medical recommendations, actual food intake/hydration prediction or automated mental-state detection.
+
+## Cycling data model
+
 
 The six metrics and date column are required in the CSV, but individual measurement values may be blank. A genuine zero is not the same as a missing value. All sample records are **synthetic**. Dates must be unique ISO dates (YYYY-MM-DD). Values must be finite and in the supported ranges below.
 
@@ -44,17 +90,17 @@ The report includes the exact measurements, personal baselines and reasons behin
 
 No Garmin credentials, real health data, API keys or device identifiers are included. Keep personal exports under `data/private/` (ignored by Git), and keep generated reports in `outputs/` (also ignored). The program does not transmit data or use cloud services. Inspect any files before sharing externally.
 
-## Next milestones
+## Next milestones (planned, not implemented)
 
-1. Document and validate a manual Garmin CSV mapping against synthetic fixtures.
-2. Add comparisons between periods with adequate coverage and quantify uncertainty.
-3. Evaluate correlations on sufficient historical data, with lag checks and safeguards against causal claims.
-4. Introduce a personal coaching preferences model and track recommendation outcomes against baselines.
-5. Provide automated regression tests and build a privacy-first local dashboard with explicit opt-in for any future external integrations.
+1. Validate manual import mappings with synthetic vendor-shaped fixtures, then design opt-in device integration without publishing credentials or health data.
+2. Add longitudinal check-ins with user-controlled local storage and deletion, and support richer habit logs such as meals, hydration timing and subjective satiety.
+3. Add comparisons between periods with adequate coverage and quantify uncertainty.
+4. Evaluate associations across observations and self-reports only with sufficient data, documented methods and safeguards against causal inference.
+5. Build a configurable local mentor experience, with human feedback, independent expert review and evidence checks before offering more specific guidance.
 
 ## Project status
 
-Version 0.2: validated CSV import, transparent recovery and load analytics, full calendar aggregation with completeness, offline HTML and JSON reports, synthetic short and long fixtures, contribution roadmap and automated CI configuration. No live Garmin integration; no claim that physiological thresholds or predictions have been clinically validated.
+Version 0.3: structured local wellness JSON, explicit self-reports and activity context; interactive illustrative mentor with one transparent preparation suggestion, provenance/uncertainty and separate observation graphs. Cycling CSV, calendar completeness and standalone reports remain available. The prototype is rule-based: no live Garmin integration, no medical diagnosis, no trained emotion inference, no medication guidance and no validated prediction of outcomes.
 
 ## Contributing
 
