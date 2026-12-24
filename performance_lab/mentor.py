@@ -2,7 +2,7 @@
 from html import escape
 import json
 from .wellness import (EVENTS, FIELDS, RATINGS, PREPARATION, HUNGER_ACTION,
-                       LOW_ENERGY_ACTION, LOW_FOCUS_ACTION)
+                       LOW_ENERGY_ACTION, LOW_FOCUS_ACTION, DEVICE_PAUSE_ACTION, DEVICE_PAUSE_REASON)
 
 TITLE="Built for your next moment."
 VISION=("A personal wellness mentor designed to connect body metrics, habits and how you feel "
@@ -14,8 +14,8 @@ MENTOR_STYLE="""
 .mentor h2{margin:4px 0;font-size:26px}.mentor .subtle{color:#adc3d1;font-size:14px}
 .mentor form{display:grid;grid-template-columns:repeat(auto-fit,minmax(133px,1fr));gap:12px;margin:22px 0}
 .mentor label{display:flex;gap:6px;flex-direction:column;font-size:13px;color:#c4d4df}
-.mentor select,.mentor button{font:inherit;border:1px solid #4e6576;border-radius:9px;background:#0a1c2c;color:#eef7fa;padding:10px;width:100%;box-sizing:border-box}
-.mentor select:focus-visible,.mentor button:focus-visible{outline:3px solid #6be1ce;outline-offset:2px}
+.mentor select,.mentor input,.mentor button{font:inherit;border:1px solid #4e6576;border-radius:9px;background:#0a1c2c;color:#eef7fa;padding:10px;width:100%;box-sizing:border-box}
+.mentor select:focus-visible,.mentor input:focus-visible,.mentor button:focus-visible{outline:3px solid #6be1ce;outline-offset:2px}
 .mentor button{background:#70e1c8;color:#102b35;font-weight:bold;cursor:pointer;align-self:end}
 .mentor-message{padding:19px;border-radius:14px;background:#0a1d29;border:1px solid #3a5967}
 .mentor-message strong{display:block;color:#70e1c8;font-size:19px}
@@ -34,6 +34,7 @@ ROUTE_JS="""function nextPreparation(event,state,config){
  if(event!=="meal" && (state.hunger||0)>=4)return [config.hunger,"Hunger was rated 4 or 5 out of 5."];
  if((state.energy||3)<=2)return [config.lowEnergy,"Energy was rated 1 or 2 out of 5."];
  if(["meeting","reading"].includes(event)&&(state.focus||3)<=2)return [config.lowFocus,"Focus was rated 1 or 2 out of 5."];
+ if(["meeting","reading","social"].includes(event)&&config.higherDevice)return [config.devicePause,config.deviceReason];
  return [config.events[event],"This is a general preparation idea for the selected activity, not an inference about your health."];
 }"""
 
@@ -62,6 +63,11 @@ def render_mentor(report):
     for key,label in [("mood","Mood (1 low · 5 high)"),("hunger","Hunger (1 low · 5 high)"),
                       ("focus","Focus (1 low · 5 high)"),("energy","Energy (1 low · 5 high)")]:
         form+=_select(key,label,options,report["reported_state"].get(key,""))
+    duration=report["upcoming"].get("duration_minutes","")
+    minutes_until=report["upcoming"].get("minutes_until","")
+    form+=f'<label>Event duration (min, optional)<input name="duration" type="number" min="1" max="1440" value="{duration}"></label>'
+    form+=f'<label>Minutes until event (optional)<input name="minutes-until" type="number" min="0" max="1440" value="{minutes_until}"></label>'
+    timing=f"Duration: {duration if duration != '' else 'not specified'} min · Preparation window: {minutes_until if minutes_until != '' else 'not specified'} min. These are supplied timings, not estimates of stamina or focus."
     records=[]
     for f in report["possible_factors"]:
         compare=(f"Median {f['prior_7day_median']:g}; {f['prior_observations']} prior readings; difference {f['difference']:+g}"
@@ -78,7 +84,7 @@ def render_mentor(report):
                   for d in report["daily"]]
             graphs.append(f'<article><h3>{escape(label)}</h3><p class="source">{escape(source)} · {escape(unit)}</p>'
                           +chart(rows,key,labels={key:label})+"</article>")
-    config=json.dumps({"events":PREPARATION,"hunger":HUNGER_ACTION,"lowEnergy":LOW_ENERGY_ACTION,"lowFocus":LOW_FOCUS_ACTION}).replace("<","\\u003c")
+    config=json.dumps({"events":PREPARATION,"hunger":HUNGER_ACTION,"lowEnergy":LOW_ENERGY_ACTION,"lowFocus":LOW_FOCUS_ACTION,"higherDevice":bool(report["higher_device_observations"]),"devicePause":DEVICE_PAUSE_ACTION,"deviceReason":DEVICE_PAUSE_REASON}).replace("<","\\u003c")
     missing=", ".join(FIELDS[key][3] for key in report["missing_today"]) or "None"
     return f'''<section class="mentor" id="mentor"><div class="mentor-intro">{_avatar()}
     <div><span class="pill">PERFORMANCE MENTOR / EXPERIMENTAL</span><h2>{TITLE}</h2>
@@ -86,7 +92,7 @@ def render_mentor(report):
     <p class="subtle">Choose your next activity and tell me how you feel. Ratings are self-reported, not detected. This local preview does not save or transmit your selections.</p>
     <form id="mentor-form">{form}<button type="submit">Prepare for next moment</button></form>
     <div class="mentor-message" aria-live="polite"><strong id="mentor-action">{escape(report["preparation"]["action"])}</strong>
-    <p id="mentor-because">{escape(report["preparation"]["because"])}</p><p id="mentor-state" class="source">Initial self-ratings from the selected date. Changes in this form are temporary session inputs and do not modify the source history below.</p></div>
+    <p id="mentor-because">{escape(report["preparation"]["because"])}</p><p id="mentor-timing" class="source">{escape(timing)}</p><p id="mentor-state" class="source">Initial self-ratings from the selected date. Changes in this form are temporary session inputs and do not modify the source history below.</p></div>
     <p class="subtle">{escape(report["uncertainty"])}</p>
     <details class="evidence" open><summary>Possible factors and source values · {escape(report["as_of"])}</summary>
     <p class="source">Raw observations are descriptive only. Missing today: {escape(missing)}. {escape(report["method"])}</p>
@@ -102,6 +108,7 @@ def render_mentor(report):
       const event=data.get("event"), result=nextPreparation(event,state,mentorConfig);
       document.getElementById("mentor-action").textContent=result[0];
       document.getElementById("mentor-because").textContent=result[1];
+      document.getElementById("mentor-timing").textContent="Duration: "+(data.get("duration")||"not specified")+" min · Preparation window: "+(data.get("minutes-until")||"not specified")+" min. Supplied timings, not estimates of stamina or focus.";
       document.getElementById("mentor-state").textContent="Session selection: "+event+" · "+Object.entries(state).map(([k,v])=>k+" "+v+"/5").join(", ")+" · Self-reported; not saved.";
     }});
     </script></section>'''

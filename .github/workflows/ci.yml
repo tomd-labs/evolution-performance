@@ -25,3 +25,5 @@ jobs:
       - run: python -m performance_lab data/long_demo.csv --output outputs/report.json
       - run: python -m performance_lab --wellness data/wellness_demo.json --format html --output outputs/mentor.html
       - run: python -m performance_lab data/long_demo.csv --wellness data/wellness_demo.json --format html --output outputs/combined.html
+      - run: python -m scripts.generate_static_demo
+      - run: git diff --exit-code -- docs/demo/index.html

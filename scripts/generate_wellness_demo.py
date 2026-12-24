@@ -23,6 +23,6 @@ for i in range(9):
         if not (key=="water_ml" and i==2):
             obs[key]={"value":value,"source":"synthetic_self_report"}
     rows.append({"date":day.isoformat(),"observations":obs})
-payload={"schema_version":1,"as_of":"2026-11-09","daily":rows,"upcoming":{"kind":"meeting"}}
+payload={"schema_version":1,"as_of":"2026-11-09","daily":rows,"upcoming":{"kind":"meeting","duration_minutes":45,"minutes_until":10}}
 (root/"data"/"wellness_demo.json").write_text(json.dumps(payload,indent=2)+"\n")
 print("Synthetic wellness input generated")

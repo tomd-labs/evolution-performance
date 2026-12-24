@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from performance_lab.wellness import (evaluate_wellness, read_wellness, validate_payload,
                                       preparation, PREPARATION, HUNGER_ACTION,
-                                      LOW_ENERGY_ACTION, LOW_FOCUS_ACTION)
+                                      LOW_ENERGY_ACTION, LOW_FOCUS_ACTION, DEVICE_PAUSE_ACTION, DEVICE_PAUSE_REASON)
 from performance_lab.mentor import render_wellness_page, ROUTE_JS
 from performance_lab.analytics import read_days, analyze
 from performance_lab.report import render_html
@@ -64,6 +64,30 @@ class WellnessTests(unittest.TestCase):
             with self.subTest(event=event):
                 self.assertEqual(preparation(event,state)["action"],expected)
 
+    def test_device_context_prompts_pause_only_for_appropriate_activity(self):
+        payload=copy.deepcopy(self.payload)
+        obs=payload["daily"][-1]["observations"]
+        obs["hunger"]["value"]=2
+        obs["energy"]["value"]=3
+        obs["focus"]["value"]=3
+        data=evaluate_wellness(payload)
+        self.assertIn("stress_score",data["higher_device_observations"])
+        self.assertEqual(data["preparation"]["action"],DEVICE_PAUSE_ACTION)
+        self.assertEqual(data["preparation"]["because"],DEVICE_PAUSE_REASON)
+        self.assertEqual(preparation("exercise",{},True)["action"],PREPARATION["exercise"])
+        self.assertEqual(preparation("social",{"hunger":5},True)["action"],HUNGER_ACTION)
+
+    def test_current_device_value_without_history_not_flagged(self):
+        self.payload["daily"]=self.payload["daily"][-1:]
+        result=evaluate_wellness(self.payload)
+        self.assertEqual(result["higher_device_observations"],[])
+
+    def test_duration_and_preparation_window_are_explicit_inputs(self):
+        self.assertEqual(evaluate_wellness(self.payload)["upcoming"]["duration_minutes"],45)
+        self.payload["upcoming"]["minutes_until"]=-1
+        with self.assertRaisesRegex(ValueError,"minutes_until"):
+            validate_payload(self.payload)
+
     def test_validation_nonfinite_duplicate_future_and_unknown_event(self):
         for change in ("nan","duplicate","future","unknown"):
             p=copy.deepcopy(self.payload)
@@ -106,21 +130,23 @@ class WellnessTests(unittest.TestCase):
         harness="""
 let callback=null;
 const form={addEventListener:(event,fn)=>{ if(event!=="submit")throw Error("wrong event"); callback=fn; }};
-const elements={"mentor-form":form,"mentor-action":{},"mentor-because":{},"mentor-state":{}};
+const elements={"mentor-form":form,"mentor-action":{},"mentor-because":{},"mentor-timing":{},"mentor-state":{}};
 const document={getElementById:(id)=>elements[id]};
-class FormData { get(key){ return ({event:"reading",mood:"",hunger:"1",energy:"4",focus:"1"})[key]; } }
+class FormData { get(key){ return ({event:"reading",mood:"",hunger:"1",energy:"4",focus:"1",duration:"240","minutes-until":"15"})[key]; } }
 """
         verify="""
 if(!callback)throw Error("handler not attached");
 let cancelled=false;callback({currentTarget:form,preventDefault:()=>{cancelled=true}});
 if(!cancelled)throw Error("form did not prevent submission");
-console.log(JSON.stringify([elements["mentor-action"].textContent,elements["mentor-because"].textContent,elements["mentor-state"].textContent]));
+console.log(JSON.stringify([elements["mentor-action"].textContent,elements["mentor-because"].textContent,elements["mentor-state"].textContent,elements["mentor-timing"].textContent]));
 """
-        action,because,state=json.loads(subprocess.check_output(["node","-e",harness+script+verify],text=True))
+        action,because,state,timing=json.loads(subprocess.check_output(["node","-e",harness+script+verify],text=True))
         self.assertEqual(action,LOW_FOCUS_ACTION)
         self.assertIn("Focus was rated",because)
         self.assertIn("reading",state)
         self.assertIn("Self-reported; not saved",state)
+        self.assertIn("240 min",timing)
+        self.assertIn("15 min",timing)
 
     @unittest.skipUnless(shutil.which("node"),"Node not available for optional browser logic parity")
     def test_javascript_route_matches_python_cases(self):
@@ -133,6 +159,11 @@ console.log(JSON.stringify([elements["mentor-action"].textContent,elements["ment
         result=json.loads(subprocess.check_output(["node","-e",script],text=True))
         for (event,state),(action,because) in zip(cases,result):
             self.assertEqual({"action":action,"because":because},preparation(event,state))
+        config.update(higherDevice=True,devicePause=DEVICE_PAUSE_ACTION,deviceReason=DEVICE_PAUSE_REASON)
+        script=ROUTE_JS+"\nconst c="+json.dumps(config)+";const cases="+json.dumps(cases)+";console.log(JSON.stringify(cases.map(([event,state])=>nextPreparation(event,state,c))));"
+        result=json.loads(subprocess.check_output(["node","-e",script],text=True))
+        for (event,state),(action,because) in zip(cases,result):
+            self.assertEqual({"action":action,"because":because},preparation(event,state,True))
 
 
 if __name__=="__main__":

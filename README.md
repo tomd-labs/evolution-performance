@@ -8,6 +8,8 @@ Evolution Performance is an original, experimental offline analytics and prepara
 
 ## Try it
 
+[Static interactive demo (synthetic data only)](docs/demo/index.html). Download/open it locally, or serve the `docs/` directory as a GitHub Pages site to visit `/demo/`. It contains the live local mentor form and complete cycling/reporting views. The checked-in demo is reproducible: `python3 -m scripts.generate_static_demo`.
+
 Requires Python 3.10+; no third-party packages, credentials or network calls.
 
 ```sh
@@ -30,7 +32,7 @@ The [versioned JSON schema](schemas/wellness-v1.schema.json) and [synthetic exam
 | Body measurements | sleep hours, activity minutes, heart rate, HRV, device-specific stress score | Observed device/manual data, with explicit provenance |
 | Reported state | mood, hunger, focus, energy | Explicit integer 1–5 self-ratings, never inferred from physiology |
 | Habits | water volume and meal count logged | Explicitly self-reported, not hydration/nutrition diagnoses |
-| Upcoming activity | meeting, reading, social, meal, exercise | User-selected context |
+| Upcoming activity | meeting, reading, social, meal, exercise, optional duration/minutes until event | User-selected context and timings, never a stamina prediction |
 
 Each observation carries numeric `value` and a `source` category; e.g.:
 
@@ -44,7 +46,7 @@ Each observation carries numeric `value` and a `source` category; e.g.:
       "energy": {"value": 2, "source": "synthetic_self_report"}
     }}
   ],
-  "upcoming": {"kind": "meeting"}
+  "upcoming": {"kind": "meeting", "duration_minutes": 45, "minutes_until": 10}
 }
 ```
 
@@ -54,7 +56,7 @@ Omit unavailable observations. The runtime validates the schema, rejects nonfini
 
 1. Display current source values, dates and origin categories. Charts separate sources and do not interpolate missing readings.
 2. When at least three prior observations exist within seven calendar days from the same source category, show the prior median and latest difference for measurement fields. Do not interpret these differences as causal or diagnostic.
-3. Offer **one** low-risk preparation suggestion: context default, or a transparent adjustment based on the user's current hunger, low energy or low focus rating. These thresholds are UI heuristics, not clinical thresholds. Mood and habits are available as context but not used to invent causes.
+3. Offer **one** low-risk preparation suggestion: context default, or a transparent adjustment based on the user's current hunger, low energy or low focus rating. When none of those applies and a device stress score or heart-rate reading exceeds its recorded recent median, suggest a calm pause for a meeting, reading or social activity. This does not establish a cause or encourage exertion in response to an elevated reading. Optional event duration and preparation time remain user-supplied context, not a prediction of attention or endurance. These thresholds are UI heuristics, not clinical thresholds. Mood and habits are available as context but not used to invent causes.
 4. Explain the basis, coverage and missing inputs. Physiological signals do not establish emotional state. A different input context can produce a different preparation suggestion.
 
 The interactive mentor and Python JSON report use matching rules. The browser UI updates its suggestion and provenance for session selections without rewriting the original source history. There are no external requests, medical recommendations, actual food intake/hydration prediction or automated mental-state detection.

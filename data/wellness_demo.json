@@ -437,6 +437,8 @@
     }
   ],
   "upcoming": {
-    "kind": "meeting"
+    "kind": "meeting",
+    "duration_minutes": 45,
+    "minutes_until": 10
   }
 }

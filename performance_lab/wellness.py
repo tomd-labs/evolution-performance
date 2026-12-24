@@ -34,6 +34,8 @@ PREPARATION = {
 HUNGER_ACTION = "If it suits you and your usual eating plan, consider a familiar snack or meal before starting."
 LOW_ENERGY_ACTION = "Take a brief quiet break before the activity and start with a smaller, manageable step."
 LOW_FOCUS_ACTION = "Write down one next step and set aside one distraction before you begin."
+DEVICE_PAUSE_ACTION = "If time permits, take a brief calm pause and settle in before the activity."
+DEVICE_PAUSE_REASON = "A recorded device stress score or heart-rate value is above the recent same-source-category median. This is descriptive, not a diagnosis or an inference about your feelings."
 
 
 def _strict_keys(value, allowed, required, label):
@@ -83,9 +85,12 @@ def validate_payload(payload):
             if kind=="self_report" and source not in ("self_report","synthetic_self_report"):
                 raise ValueError(f"{key}: must be explicitly self-reported")
     upcoming=payload["upcoming"]
-    _strict_keys(upcoming,("kind",),("kind",),"upcoming")
+    _strict_keys(upcoming,("kind","duration_minutes","minutes_until"),("kind",),"upcoming")
     if upcoming["kind"] not in EVENTS:
         raise ValueError("Unsupported upcoming.kind")
+    for key,minimum in (("duration_minutes",1),("minutes_until",0)):
+        if key in upcoming and (type(upcoming[key]) is not int or not minimum<=upcoming[key]<=1440):
+            raise ValueError(f"upcoming.{key} must be an integer {minimum}..1440")
     return payload
 
 
@@ -93,7 +98,7 @@ def read_wellness(path):
     return validate_payload(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
-def preparation(event, state):
+def preparation(event, state, higher_device_observation=False):
     """State is user-selected ratings; omitted ratings remain unknown."""
     if event not in EVENTS:
         raise ValueError("Unsupported event")
@@ -106,6 +111,8 @@ def preparation(event, state):
         return {"action":LOW_ENERGY_ACTION,"because":"Energy was rated 1 or 2 out of 5."}
     if event in ("meeting","reading") and state.get("focus",3)<=2:
         return {"action":LOW_FOCUS_ACTION,"because":"Focus was rated 1 or 2 out of 5."}
+    if event in ("meeting","social","reading") and higher_device_observation:
+        return {"action":DEVICE_PAUSE_ACTION,"because":DEVICE_PAUSE_REASON}
     return {"action":PREPARATION[event],
             "because":"This is a general preparation idea for the selected activity, not an inference about your health."}
 
@@ -130,14 +137,16 @@ def evaluate_wellness(payload):
             baseline=median(prior)
             delta=entry["value"]-baseline
             factor.update(prior_7day_median=baseline,prior_observations=len(prior),
-                          difference=round(delta,2),
+                          difference=round(delta,2),above_recent_median=delta>0,
                           interpretation="Compared with recent same-source observations; this does not establish a cause or a clinical threshold.")
         if kind=="self_report":
             factor["interpretation"]="Explicit self-report; not inferred from heart rate, HRV or another signal."
         factors.append(factor)
+    higher=[f["metric"] for f in factors if f["metric"] in ("stress_score","heart_rate_bpm") and f["source"] in ("device_export","synthetic_device") and f.get("above_recent_median")]
     return {"schema_version":SCHEMA_VERSION,"as_of":payload["as_of"],"daily":daily,
             "upcoming":payload["upcoming"],"reported_state":state,"possible_factors":factors,
             "missing_today":[key for key in FIELDS if key not in current],
-            "preparation":preparation(payload["upcoming"]["kind"],state),
+            "higher_device_observations":higher,
+            "preparation":preparation(payload["upcoming"]["kind"],state,bool(higher)),
             "uncertainty":"These observations may be related or unrelated. This rule-based prototype cannot infer emotions, diagnose conditions, establish causation, or predict how you will perform.",
-            "method":"Use today's explicit self-ratings for one conservative suggestion. Optional 7-day medians are descriptive context only; no missing readings are imputed."}
+            "method":"Use today's explicit self-ratings for one conservative suggestion. If no higher-priority self-report rule applies, above-median device stress or heart rate can motivate a calm preparation pause for meeting, reading or social activity. Comparisons are descriptive only; no missing readings are imputed. Duration and time until the event are optional user inputs, not predictions."}
