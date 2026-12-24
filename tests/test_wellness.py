@@ -130,7 +130,10 @@ class WellnessTests(unittest.TestCase):
         harness="""
 let callback=null;
 const form={addEventListener:(event,fn)=>{ if(event!=="submit")throw Error("wrong event"); callback=fn; }};
-const elements={"mentor-form":form,"mentor-action":{},"mentor-because":{},"mentor-timing":{},"mentor-state":{}};
+const button={addEventListener:()=>{}};
+const elements={"mentor-form":form,"mentor-action":{},"mentor-because":{},"mentor-timing":{},"mentor-state":{},
+  "feedback-form":{addEventListener:()=>{},reset:()=>{}},"feedback-fields":{},"feedback-result":{},
+  "reflection-pending":{},"feedback-export":button,"feedback-clear":button};
 const document={getElementById:(id)=>elements[id]};
 class FormData { get(key){ return ({event:"reading",mood:"",hunger:"1",energy:"4",focus:"1",duration:"240","minutes-until":"15"})[key]; } }
 """

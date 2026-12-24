@@ -8,7 +8,7 @@ Evolution Performance is an original, experimental offline analytics and prepara
 
 ## Try it
 
-[Static interactive demo (synthetic data only)](docs/demo/index.html). Download/open it locally, or serve the `docs/` directory as a GitHub Pages site to visit `/demo/`. It contains the live local mentor form and complete cycling/reporting views. The checked-in demo is reproducible: `python3 -m scripts.generate_static_demo`.
+[Static interactive demo (synthetic data only)](docs/demo/index.html). Download/open it locally, or serve the `docs/` directory as a GitHub Pages site to visit `/demo/`. It contains the local mentor form, session reflection and wellness graphs, with optional expandable cycling details. The checked-in demo is reproducible: `python3 -m scripts.generate_static_demo`.
 
 Requires Python 3.10+; no third-party packages, credentials or network calls.
 
@@ -19,7 +19,7 @@ python3 -m performance_lab data/long_demo.csv --output outputs/report.json
 python3 -m unittest discover -s tests -v
 ```
 
-Open the generated HTML report locally in your browser. Try the Performance Mentor first: select meeting, reading, social, meal or exercise; enter your own mood, hunger, focus and energy ratings; choose Prepare for next moment. Selections live only in the current browser view and are not saved or transmitted. The avatar is an illustration, not a sensor, and suggestions use transparent local rules rather than a generative AI service.
+Open the generated HTML report locally in your browser. Try the Performance Mentor first: select meeting, reading, social, meal or exercise; enter your own mood, hunger, focus and energy ratings; choose Prepare for next moment. Selections live only in the current browser view and are not automatically saved or transmitted. After an activity, optionally record your reflection or explicitly download it as local JSON. The avatar is an illustration, not a sensor, and suggestions use transparent local rules rather than a generative AI service.
 
 The combined report preserves the cycling feature set. It is responsive, standalone and includes interactive weekly, monthly and yearly calendar panels. The long demo spans two calendar years and deliberately includes missing measurement days. Regenerate it with `python3 scripts/generate_demo.py`.
 
@@ -61,6 +61,20 @@ Omit unavailable observations. The runtime validates the schema, rejects nonfini
 
 The interactive mentor and Python JSON report use matching rules. The browser UI updates its suggestion and provenance for session selections without rewriting the original source history. There are no external requests, medical recommendations, actual food intake/hydration prediction or automated mental-state detection.
 
+## Reflect after your next moment (v0.4)
+
+1. Set the upcoming activity and optional timings; choose the visible focus/energy ratings (or leave them unreported).
+2. Select **Prepare for next moment**. The mentor creates a single pending snapshot of these confirmed ratings, selected activity and generated preparation suggestion.
+3. After the activity, optionally report completion status, whether you used the suggested action, another action or no action, and focus/energy afterward. Select **Record reflection**. A missing field remains missing.
+4. Review the observed before → after change for each matched rating. Differences are descriptive (after minus before); no change is computed if one endpoint is missing. They are not improvement scores or evidence that the action caused a change.
+5. Repeat if desired. Each completed reflection remains in the in-memory session only. A new preparation replaces an unfinished pending activity, not recorded reflections. **Download session JSON** is an explicit local export; **Clear session reflections** removes the pending and recorded reflections from the current page, but cannot remove files already downloaded.
+
+No server, external requests, accounts, persistent browser storage or automatic export are used. Refreshing or closing the page discards the in-memory reflection history. The underlying synthetic observations remain visible and unchanged. The static demo can also accept genuine self-ratings as temporary entries; never commit or disclose those personal downloads.
+
+The [feedback v1 schema](schemas/feedback-v1.schema.json) and [synthetic example export](data/feedback_demo.json) document the separate session record contract. The exported record includes the suggested action and explanation, a categorical preparation choice, explicit self-report provenance, observation date and source categories of the displayed context, completion status, and paired differences. Missing values are JSON `null`, never guessed or copied from prior ratings. `performance_lab.feedback.validate_feedback` validates the semantic arithmetic and schema constraints locally. This is a data contract and reflection loop, not a trained model, medical assessment or longitudinal memory system.
+
+The wellness glance, mentor suggestion, reflection and key wellness trend charts appear first. Raw observations and additional charts can be expanded. Cycling-only reports keep cycling visible by default; combined reports collapse the extensive cycling data without discarding it.
+
 ## Cycling data model
 
 
@@ -95,14 +109,14 @@ No Garmin credentials, real health data, API keys or device identifiers are incl
 ## Next milestones (planned, not implemented)
 
 1. Validate manual import mappings with synthetic vendor-shaped fixtures, then design opt-in device integration without publishing credentials or health data.
-2. Add longitudinal check-ins with user-controlled local storage and deletion, and support richer habit logs such as meals, hydration timing and subjective satiety.
+2. Explore consent-based longitudinal check-ins with user-controlled local storage/deletion (session-only check-ins are now available), and richer habit logs such as meals, hydration timing and subjective satiety.
 3. Add comparisons between periods with adequate coverage and quantify uncertainty.
 4. Evaluate associations across observations and self-reports only with sufficient data, documented methods and safeguards against causal inference.
 5. Build a configurable local mentor experience, with human feedback, independent expert review and evidence checks before offering more specific guidance.
 
 ## Project status
 
-Version 0.3: structured local wellness JSON, explicit self-reports and activity context; interactive illustrative mentor with one transparent preparation suggestion, provenance/uncertainty and separate observation graphs. Cycling CSV, calendar completeness and standalone reports remain available. The prototype is rule-based: no live Garmin integration, no medical diagnosis, no trained emotion inference, no medication guidance and no validated prediction of outcomes.
+Version 0.4: session-only before/after activity reflection, explicit JSON export and deletion of in-memory records, wellness-first glance and expandable cycling. Version 0.3 introduced structured local wellness JSON, explicit self-reports and activity context; interactive illustrative mentor with one transparent preparation suggestion, provenance/uncertainty and separate observation graphs. Cycling CSV, calendar completeness and standalone reports remain available. The prototype is rule-based: no live Garmin integration, no medical diagnosis, no trained emotion inference, no medication guidance and no validated prediction of outcomes.
 
 ## Contributing
 

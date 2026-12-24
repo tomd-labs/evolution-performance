@@ -1,5 +1,13 @@
 # Release notes
 
+## v0.4.0 — Prepare, reflect, learn (local session only)
+
+- Capture an explicitly chosen activity and before focus/energy ratings at preparation time; optionally record completion, preparation action choice and after-ratings.
+- Display paired descriptive changes; missing pairs remain unknown, no causation or clinical claims.
+- Versioned standalone JSON export with schema, synthetic example, source provenance and semantic validation. No network requests or persistent browser storage; clear pending/recorded reflections locally, with separate user control over downloaded files.
+- Wellness-first glance and prominent key graphs; expand raw evidence/additional graphs and cycling history without losing detail.
+- 35 automated tests including actual generated-page prepare/reflect/download/clear handler smoke test against a Node DOM harness; static demo regenerated. Live browser visual and hosted CI/Pages execution not yet independently verified.
+
 ## v0.3.0 — Built for your next moment.
 
 ### Added

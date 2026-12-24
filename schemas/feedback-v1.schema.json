@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evolution Performance session feedback v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "records"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "activity",
+          "duration_minutes",
+          "minutes_until",
+          "before",
+          "after",
+          "difference",
+          "status",
+          "preparation_choice",
+          "suggested_action",
+          "suggested_reason",
+          "rating_source",
+          "context"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "activity": {
+            "enum": [
+              "meeting",
+              "reading",
+              "social",
+              "meal",
+              "exercise"
+            ]
+          },
+          "duration_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 1440
+          },
+          "minutes_until": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "before": {
+            "type": "object",
+            "required": [
+              "focus",
+              "energy"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "focus": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 5
+              },
+              "energy": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 5
+              }
+            }
+          },
+          "after": {
+            "type": "object",
+            "required": [
+              "focus",
+              "energy"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "focus": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 5
+              },
+              "energy": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 5
+              }
+            }
+          },
+          "difference": {
+            "type": "object",
+            "required": [
+              "focus",
+              "energy"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "focus": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": -4,
+                "maximum": 4
+              },
+              "energy": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": -4,
+                "maximum": 4
+              }
+            }
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "not_completed",
+              "not_reported"
+            ]
+          },
+          "preparation_choice": {
+            "enum": [
+              "suggestion_used",
+              "other_action",
+              "no_action",
+              "not_reported"
+            ]
+          },
+          "suggested_action": {
+            "type": "string",
+            "minLength": 1
+          },
+          "suggested_reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rating_source": {
+            "enum": [
+              "session_self_report",
+              "synthetic_self_report"
+            ]
+          },
+          "context": {
+            "type": "object",
+            "required": [
+              "observation_date",
+              "source_categories",
+              "higher_device_observations"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "observation_date": {
+                "type": "string",
+                "format": "date"
+              },
+              "source_categories": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "device_export",
+                    "manual_entry",
+                    "self_report",
+                    "synthetic_device",
+                    "synthetic_self_report"
+                  ]
+                },
+                "uniqueItems": true
+              },
+              "higher_device_observations": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "heart_rate_bpm",
+                    "stress_score"
+                  ]
+                },
+                "uniqueItems": true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

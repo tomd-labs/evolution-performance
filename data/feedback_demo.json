@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "activity": "reading",
+      "duration_minutes": 30,
+      "minutes_until": 10,
+      "before": {
+        "focus": 2,
+        "energy": 3
+      },
+      "after": {
+        "focus": 3,
+        "energy": 2
+      },
+      "difference": {
+        "focus": 1,
+        "energy": -1
+      },
+      "status": "completed",
+      "preparation_choice": "suggestion_used",
+      "suggested_action": "Choose a short, distraction-free reading interval and a comfortable place to begin.",
+      "suggested_reason": "Synthetic fixture scenario, not an observed effect.",
+      "rating_source": "synthetic_self_report",
+      "context": {
+        "observation_date": "2026-11-09",
+        "source_categories": [
+          "synthetic_device"
+        ],
+        "higher_device_observations": []
+      }
+    },
+    {
+      "activity": "reading",
+      "duration_minutes": 30,
+      "minutes_until": 10,
+      "before": {
+        "focus": null,
+        "energy": 2
+      },
+      "after": {
+        "focus": 4,
+        "energy": null
+      },
+      "difference": {
+        "focus": null,
+        "energy": null
+      },
+      "status": "not_completed",
+      "preparation_choice": "not_reported",
+      "suggested_action": "Choose a short, distraction-free reading interval and a comfortable place to begin.",
+      "suggested_reason": "Synthetic fixture scenario, not an observed effect.",
+      "rating_source": "synthetic_self_report",
+      "context": {
+        "observation_date": "2026-11-09",
+        "source_categories": [
+          "synthetic_device"
+        ],
+        "higher_device_observations": []
+      }
+    }
+  ]
+}

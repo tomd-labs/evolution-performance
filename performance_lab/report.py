@@ -80,6 +80,7 @@ def render_html(report):
     if "series" not in report:
         return render_wellness_page(report["wellness"])
     mentor = render_mentor(report["wellness"]) if "wellness" in report else ""
+    cycling_open="" if mentor else " open"
     rows = report["series"]
     rec = report["recommendation"]
     score = report["readiness"]["score"]
@@ -123,7 +124,7 @@ def render_html(report):
     {MENTOR_STYLE}</style></head><body><main><header><span class="pill">EVOLUTION / PERFORMANCE</span><h1>{TITLE}</h1><p class="muted">{VISION}</p>
     <div class="muted">{escape(rows[0]['date'])} – {escape(report['as_of'])} · {report['record_count']}/{extent_days} recorded days
     ({global_coverage}%) · Cycling dataset · Offline analytics</div></header>{mentor}
-    <section><h2>Cycling performance</h2></section><section class="kpis"><div><small>Readiness heuristic</small><strong>{display(score)}</strong><span>Against personal 14-day baseline</span></div>
+    <details class="period-panel cycling-panel"{cycling_open}><summary><b>Cycling performance</b><span>Training analytics and detailed history</span></summary><section class="kpis"><div><small>Readiness heuristic</small><strong>{display(score)}</strong><span>Against personal 14-day baseline</span></div>
     <div><small>Training load ratio</small><strong>{display(report['training_load']['recent_vs_prior_ratio'])}</strong><span>7 days vs prior 28 days</span></div>{trend_cards}</section>
     <section class="recommendation"><span class="pill">TODAY'S ACTION</span><h2>{escape(rec['label'])}</h2>
     <p>{escape(rec['action'])}</p><p class="muted">{escape(rec['reason'])}</p></section>
@@ -132,5 +133,5 @@ def render_html(report):
     <section><h2>Daily metric trends</h2><div class="charts">{cards}</div></section>
     <section><h2>Why the readiness score?</h2><div class="table-wrap"><table><thead><tr><th>Metric</th><th>Latest</th><th>Baseline</th>
     <th>Score</th><th>Baseline days</th></tr></thead><tbody>{components}</tbody></table></div></section>
-    <footer>{escape(report['disclaimer'])} No external scripts or requests are used.</footer>
+    </details><footer>{escape(report['disclaimer'])} No external scripts or requests are used.</footer>
     </main></body></html>"""
