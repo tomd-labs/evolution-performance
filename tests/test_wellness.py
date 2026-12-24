@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from performance_lab.wellness import (evaluate_wellness, read_wellness, validate_payload,
                                       preparation, PREPARATION, HUNGER_ACTION,
-                                      LOW_ENERGY_ACTION, LOW_FOCUS_ACTION, DEVICE_PAUSE_ACTION, DEVICE_PAUSE_REASON)
+                                      LOW_ENERGY_ACTION, LOW_FOCUS_ACTION, DEVICE_PAUSE_ACTION, DEVICE_PAUSE_REASON, DEVICE_EXERCISE_ACTION)
 from performance_lab.mentor import render_wellness_page, ROUTE_JS
 from performance_lab.analytics import read_days, analyze
 from performance_lab.report import render_html
@@ -74,7 +74,7 @@ class WellnessTests(unittest.TestCase):
         self.assertIn("stress_score",data["higher_device_observations"])
         self.assertEqual(data["preparation"]["action"],DEVICE_PAUSE_ACTION)
         self.assertEqual(data["preparation"]["because"],DEVICE_PAUSE_REASON)
-        self.assertEqual(preparation("exercise",{},True)["action"],PREPARATION["exercise"])
+        self.assertEqual(preparation("exercise",{},True)["action"],DEVICE_EXERCISE_ACTION)
         self.assertEqual(preparation("social",{"hunger":5},True)["action"],HUNGER_ACTION)
 
     def test_current_device_value_without_history_not_flagged(self):
@@ -159,7 +159,7 @@ console.log(JSON.stringify([elements["mentor-action"].textContent,elements["ment
         result=json.loads(subprocess.check_output(["node","-e",script],text=True))
         for (event,state),(action,because) in zip(cases,result):
             self.assertEqual({"action":action,"because":because},preparation(event,state))
-        config.update(higherDevice=True,devicePause=DEVICE_PAUSE_ACTION,deviceReason=DEVICE_PAUSE_REASON)
+        config.update(higherDevice=True,devicePause=DEVICE_PAUSE_ACTION,deviceReason=DEVICE_PAUSE_REASON,deviceExercise=DEVICE_EXERCISE_ACTION)
         script=ROUTE_JS+"\nconst c="+json.dumps(config)+";const cases="+json.dumps(cases)+";console.log(JSON.stringify(cases.map(([event,state])=>nextPreparation(event,state,c))));"
         result=json.loads(subprocess.check_output(["node","-e",script],text=True))
         for (event,state),(action,because) in zip(cases,result):

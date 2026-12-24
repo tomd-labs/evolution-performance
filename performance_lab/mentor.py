@@ -2,7 +2,7 @@
 from html import escape
 import json
 from .wellness import (EVENTS, FIELDS, RATINGS, PREPARATION, HUNGER_ACTION,
-                       LOW_ENERGY_ACTION, LOW_FOCUS_ACTION, DEVICE_PAUSE_ACTION, DEVICE_PAUSE_REASON)
+                       LOW_ENERGY_ACTION, LOW_FOCUS_ACTION, DEVICE_PAUSE_ACTION, DEVICE_PAUSE_REASON, DEVICE_EXERCISE_ACTION)
 
 TITLE="Built for your next moment."
 VISION=("A personal wellness mentor designed to connect body metrics, habits and how you feel "
@@ -34,6 +34,7 @@ ROUTE_JS="""function nextPreparation(event,state,config){
  if(event!=="meal" && (state.hunger||0)>=4)return [config.hunger,"Hunger was rated 4 or 5 out of 5."];
  if((state.energy||3)<=2)return [config.lowEnergy,"Energy was rated 1 or 2 out of 5."];
  if(["meeting","reading"].includes(event)&&(state.focus||3)<=2)return [config.lowFocus,"Focus was rated 1 or 2 out of 5."];
+ if(event==="exercise"&&config.higherDevice)return [config.deviceExercise,config.deviceReason];
  if(["meeting","reading","social"].includes(event)&&config.higherDevice)return [config.devicePause,config.deviceReason];
  return [config.events[event],"This is a general preparation idea for the selected activity, not an inference about your health."];
 }"""
@@ -84,7 +85,7 @@ def render_mentor(report):
                   for d in report["daily"]]
             graphs.append(f'<article><h3>{escape(label)}</h3><p class="source">{escape(source)} · {escape(unit)}</p>'
                           +chart(rows,key,labels={key:label})+"</article>")
-    config=json.dumps({"events":PREPARATION,"hunger":HUNGER_ACTION,"lowEnergy":LOW_ENERGY_ACTION,"lowFocus":LOW_FOCUS_ACTION,"higherDevice":bool(report["higher_device_observations"]),"devicePause":DEVICE_PAUSE_ACTION,"deviceReason":DEVICE_PAUSE_REASON}).replace("<","\\u003c")
+    config=json.dumps({"events":PREPARATION,"hunger":HUNGER_ACTION,"lowEnergy":LOW_ENERGY_ACTION,"lowFocus":LOW_FOCUS_ACTION,"higherDevice":bool(report["higher_device_observations"]),"devicePause":DEVICE_PAUSE_ACTION,"deviceReason":DEVICE_PAUSE_REASON,"deviceExercise":DEVICE_EXERCISE_ACTION}).replace("<","\\u003c")
     missing=", ".join(FIELDS[key][3] for key in report["missing_today"]) or "None"
     return f'''<section class="mentor" id="mentor"><div class="mentor-intro">{_avatar()}
     <div><span class="pill">PERFORMANCE MENTOR / EXPERIMENTAL</span><h2>{TITLE}</h2>

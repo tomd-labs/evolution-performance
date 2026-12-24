@@ -35,6 +35,7 @@ HUNGER_ACTION = "If it suits you and your usual eating plan, consider a familiar
 LOW_ENERGY_ACTION = "Take a brief quiet break before the activity and start with a smaller, manageable step."
 LOW_FOCUS_ACTION = "Write down one next step and set aside one distraction before you begin."
 DEVICE_PAUSE_ACTION = "If time permits, take a brief calm pause and settle in before the activity."
+DEVICE_EXERCISE_ACTION = "Pause before deciding whether to proceed. Do not use this device difference alone to set exercise intensity."
 DEVICE_PAUSE_REASON = "A recorded device stress score or heart-rate value is above the recent same-source-category median. This is descriptive, not a diagnosis or an inference about your feelings."
 
 
@@ -111,6 +112,8 @@ def preparation(event, state, higher_device_observation=False):
         return {"action":LOW_ENERGY_ACTION,"because":"Energy was rated 1 or 2 out of 5."}
     if event in ("meeting","reading") and state.get("focus",3)<=2:
         return {"action":LOW_FOCUS_ACTION,"because":"Focus was rated 1 or 2 out of 5."}
+    if event=="exercise" and higher_device_observation:
+        return {"action":DEVICE_EXERCISE_ACTION,"because":DEVICE_PAUSE_REASON}
     if event in ("meeting","social","reading") and higher_device_observation:
         return {"action":DEVICE_PAUSE_ACTION,"because":DEVICE_PAUSE_REASON}
     return {"action":PREPARATION[event],
