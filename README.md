@@ -1,5 +1,7 @@
 # Evolution Performance
 
+[Evolution Performance research overview — TOMD Labs](https://tomdlabs.com/research/evolution-performance/)
+
 ## Built for your next moment.
 
 ![Evolution Performance product concept: a sports watch, a phone and color-coded wellness charts](docs/assets/evolution-performance-cover.jpg)
