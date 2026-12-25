@@ -2,6 +2,7 @@
 from html import escape
 import json
 from .feedback import FEEDBACK_JS, NOTICE
+from .theme import BASE_STYLE, accent, icon, evolution_mark
 from .wellness import (EVENTS, FIELDS, RATINGS, PREPARATION, HUNGER_ACTION,
                        LOW_ENERGY_ACTION, LOW_FOCUS_ACTION, DEVICE_PAUSE_ACTION, DEVICE_PAUSE_REASON, DEVICE_EXERCISE_ACTION)
 
@@ -10,33 +11,34 @@ VISION=("A personal wellness mentor designed to connect body metrics, habits and
         "with your next activity, helping you prepare for everyday life with greater energy, focus and balance.")
 
 MENTOR_STYLE="""
-.mentor{background:linear-gradient(120deg,#112b39,#152740);border:1px solid #345064;border-radius:22px;padding:24px}
-.mentor-intro{display:flex;gap:18px;align-items:center}.mentor-avatar{width:80px;height:80px;flex:none}
-.mentor h2{margin:4px 0;font-size:26px}.mentor .subtle{color:#adc3d1;font-size:14px}
-.mentor form{display:grid;grid-template-columns:repeat(auto-fit,minmax(133px,1fr));gap:12px;margin:22px 0}
-.mentor label{display:flex;gap:6px;flex-direction:column;font-size:13px;color:#c4d4df}
-.mentor select,.mentor input,.mentor button{font:inherit;border:1px solid #4e6576;border-radius:9px;background:#0a1c2c;color:#eef7fa;padding:10px;width:100%;box-sizing:border-box}
-.mentor select:focus-visible,.mentor input:focus-visible,.mentor button:focus-visible{outline:3px solid #6be1ce;outline-offset:2px}
-.mentor button{background:#70e1c8;color:#102b35;font-weight:bold;cursor:pointer;align-self:end}
-.mentor-message{padding:19px;border-radius:14px;background:#0a1d29;border:1px solid #3a5967}
-.mentor-message strong{display:block;color:#70e1c8;font-size:19px}
-.mentor-glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:16px 0}
-.mentor-glance article{background:#102334;border:1px solid #345064;padding:12px;border-radius:13px;min-width:0}
-.mentor-glance .glance-value{display:block;font-size:23px;font-weight:750;color:#70e1c8;line-height:1.3}
-.mentor-glance .glance-label{font-size:12px;color:#adc3d1}
-.mentor-reflection{border:1px solid #345064;background:#0b2131;border-radius:14px;padding:15px;margin:16px 0}
+.mentor{background:var(--surface);border:1px solid var(--line);border-radius:25px;padding:26px;box-shadow:0 10px 40px #203d5c0a}
+.mentor-intro{display:flex;gap:18px;align-items:center}.mentor-avatar{width:72px;height:72px;flex:none}
+.mentor h2{margin:4px 0;font-size:27px}.mentor .subtle{font-size:14px}
+.mentor form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:20px 0}
+.mentor label{display:flex;gap:6px;flex-direction:column;font-size:13px;font-weight:600;color:#45576b}
+.mentor select,.mentor input,.mentor button{font:inherit;border:1px solid #cbd7e3;border-radius:11px;background:#fff;color:#142234;padding:12px;width:100%;min-width:0}
+.mentor select:focus-visible,.mentor input:focus-visible,.mentor button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.mentor button{background:#1d4ed8;color:#fff;border-color:transparent;font-weight:700;cursor:pointer;align-self:end}
+.mentor-message{padding:20px;border-radius:16px;background:#eef5ff;border:1px solid #d6e7ff}
+.mentor-message strong{display:block;color:#1d4ed8;font-size:20px;line-height:1.35}
+.mentor-glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:20px 0}
+.mentor-glance article{background:#f7f9fc;border:1px solid var(--line);padding:14px;border-radius:16px;min-width:0}
+.mentor-glance .glance-value{display:block;font-size:27px;font-weight:750;color:var(--metric-accent);line-height:1.3;margin:6px 0}
+.mentor-glance .glance-label{font-size:13px;color:#45576b;font-weight:650;display:flex;align-items:center;gap:7px}
+.mentor-reflection{border:1px solid var(--line);background:#fbfcfe;border-radius:18px;padding:20px;margin:20px 0}
 .mentor-reflection h3{margin-top:0}.mentor-reflection fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border:0;padding:0;gap:10px;min-width:0;width:100%}
-.mentor-reflection form{display:block;margin:12px 0}.mentor .secondary{background:#183749;color:#eef7fa}
-.mentor button:disabled{opacity:.4;cursor:not-allowed}.mentor .session-actions{display:flex;gap:10px}.mentor .session-actions button{width:auto;flex:1}
-.mentor-reflection .reflection-result{padding:12px;border-radius:9px;background:#102e3d;margin:10px 0;overflow-wrap:anywhere}
+.mentor-reflection form{display:block;margin:12px 0}.mentor .secondary{background:#fff;color:#1d4ed8;border:1px solid #b7cef6}
+.mentor button:disabled{opacity:.5;cursor:not-allowed}.mentor .session-actions{display:flex;gap:10px}.mentor .session-actions button{width:auto;flex:1}
+.mentor-reflection .reflection-result{padding:14px;border-radius:12px;background:#f0f6fc;margin:12px 0;overflow-wrap:anywhere}
 .mentor-reflection table{font-size:14px}
-.mentor .evidence{margin-top:18px;padding:10px 0}.mentor .evidence summary{cursor:pointer;font-weight:700}
-.mentor .wellness-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}
-.mentor .wellness-charts article{padding:14px;border-radius:12px;background:#102334;border:1px solid #345064}
-.mentor .wellness-charts svg{display:block;width:100%;height:auto}.mentor table{width:100%;border-collapse:collapse}
-.mentor .table-wrap{overflow-x:auto}.mentor th,.mentor td{padding:10px;text-align:left;border-bottom:1px solid #345064;vertical-align:top}
-.mentor th{font-size:12px;color:#adc3d1}.mentor .source{font-size:12px;color:#adc3d1}
-@media(max-width:560px){.mentor{padding:14px}.mentor-avatar{width:52px;height:52px}.mentor h2{font-size:22px}.mentor-glance{grid-template-columns:repeat(2,minmax(0,1fr))}.mentor form{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.mentor select,.mentor input,.mentor button{min-height:44px}.mentor-intro{gap:10px}.mentor .wellness-charts{grid-template-columns:minmax(0,1fr)}.mentor-reflection fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}.mentor .session-actions{flex-direction:column}}
+.mentor .evidence{margin-top:22px;padding:10px 0}.mentor .evidence summary{cursor:pointer;font-weight:700}
+.mentor .wellness-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:14px 0}
+.mentor .wellness-charts article{padding:15px;border-radius:15px;background:#f7f9fc;border:1px solid var(--line);min-width:0}
+.mentor .wellness-charts svg:not(.metric-icon){display:block;width:100%;height:auto}.mentor table{width:100%;border-collapse:collapse}
+.mentor .table-wrap{overflow-x:auto}.mentor th,.mentor td{padding:10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.mentor th{font-size:12px;color:var(--muted)}.mentor .source{font-size:12px;color:var(--muted)}
+@media(max-width:560px){.mentor{padding:16px}.mentor-avatar{width:52px;height:52px}.mentor h2{font-size:22px}.mentor-glance{grid-template-columns:repeat(2,minmax(0,1fr))}.mentor-glance article{padding:11px}.mentor-glance .glance-value{font-size:23px}.mentor form{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.mentor select,.mentor input,.mentor button{min-height:44px;padding:9px}.mentor-intro{gap:10px}.mentor .wellness-charts{grid-template-columns:minmax(0,1fr)}.mentor-reflection{padding:14px}.mentor-reflection fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}.mentor .session-actions{flex-direction:column}}
+@media(max-width:350px){.mentor form,.mentor-reflection fieldset{grid-template-columns:1fr}}
 """
 
 # The same declared preparation text is shared with Python; the compact route is
@@ -60,11 +62,11 @@ def _select(name,label,options,selected):
 
 def _avatar():
     return '''<svg class="mentor-avatar" viewBox="0 0 96 96" role="img" aria-label="Illustrative Performance Mentor avatar">
-      <defs><linearGradient id="mentor-gradient"><stop stop-color="#70e1c8"/><stop offset="1" stop-color="#7f9fdc"/></linearGradient></defs>
-      <circle cx="48" cy="48" r="44" fill="#0a1d29" stroke="url(#mentor-gradient)" stroke-width="2"/>
-      <path d="M25 59Q48 72 71 59M30 38Q34 29 43 30M53 30Q62 29 66 38" fill="none" stroke="#70e1c8" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="35" cy="45" r="3.5" fill="#edf7fb"/><circle cx="61" cy="45" r="3.5" fill="#edf7fb"/>
-      <path d="M48 10V18M12 48H20M76 48H84" stroke="#7f9fdc" stroke-width="2" stroke-linecap="round"/>
+      <defs><linearGradient id="mentor-gradient"><stop stop-color="#0e7490"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+      <circle cx="48" cy="48" r="44" fill="#eef5ff" stroke="url(#mentor-gradient)" stroke-width="2"/>
+      <path d="M25 59Q48 72 71 59M30 38Q34 29 43 30M53 30Q62 29 66 38" fill="none" stroke="#0e7490" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="35" cy="45" r="3.5" fill="#142234"/><circle cx="61" cy="45" r="3.5" fill="#142234"/>
+      <path d="M48 10V18M12 48H20M76 48H84" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
     </svg>'''
 
 
@@ -100,7 +102,7 @@ def render_mentor(report):
                 detail+=f' · Δ {f["difference"]:+g} vs recent median'
         else:
             value="Not reported"; detail="No observation for this date"
-        glance.append(f'<article><span class="glance-label">{escape(FIELDS[key][3])}</span><b class="glance-value">{value}</b><span class="source">{detail}</span></article>')
+        glance.append(f'<article style="--metric-accent:{accent(key)}"><span class="glance-label">{icon(key)}{escape(FIELDS[key][3])}</span><b class="glance-value">{value}</b><span class="source">{detail}</span></article>')
     records=[]
     for f in report["possible_factors"]:
         compare=(f"Median {f['prior_7day_median']:g}; {f['prior_observations']} prior readings; difference {f['difference']:+g}"
@@ -116,7 +118,7 @@ def render_mentor(report):
             rows=[{"date":d["date"],key:d["observations"][key]["value"] if key in d["observations"] and d["observations"][key]["source"]==source else None}
                   for d in report["daily"]]
             target=graphs if key in ('sleep_hours','hrv_ms','stress_score') else secondary_graphs
-            target.append(f'<article><h3>{escape(label)}</h3><p class="source">{escape(source)} · {escape(unit)}</p>'
+            target.append(f'<article><h3 class="metric-heading">{icon(key)}{escape(label)}</h3><p class="source">{escape(source)} · {escape(unit)}</p>'
                           +chart(rows,key,labels={key:label})+"</article>")
     config=json.dumps({"events":PREPARATION,"hunger":HUNGER_ACTION,"lowEnergy":LOW_ENERGY_ACTION,"lowFocus":LOW_FOCUS_ACTION,"higherDevice":bool(report["higher_device_observations"]),"devicePause":DEVICE_PAUSE_ACTION,"deviceReason":DEVICE_PAUSE_REASON,"deviceExercise":DEVICE_EXERCISE_ACTION}).replace("<","\\u003c")
     context=json.dumps({"observation_date":report["as_of"],"source_categories":sorted({f["source"] for f in report["possible_factors"]}),"higher_device_observations":report["higher_device_observations"]}).replace("<","\\u003c")
@@ -208,8 +210,6 @@ def render_mentor(report):
 def render_wellness_page(report):
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Evolution Performance · Performance Mentor</title>
-    <style>body{{margin:0;background:#071321;color:#edf7fb;font:16px system-ui,sans-serif}}
-    main{{max-width:1100px;margin:auto;padding:30px}}.pill{{color:#70e1c8;font-size:12px;letter-spacing:1px;font-weight:700}}
-    .muted{{color:#adc3d1}}{MENTOR_STYLE}</style></head>
-    <body><main><h1>Evolution Performance</h1>{render_mentor(report)}
+    <style>{BASE_STYLE}{MENTOR_STYLE}</style></head>
+    <body><main><header><div class="brand-row">{evolution_mark()}<span class="pill">EVOLUTION / PERFORMANCE</span></div><h1>Evolution Performance</h1></header>{render_mentor(report)}
     <p class="muted">Offline prototype · no live device integration · no medical guidance</p></main></body></html>'''

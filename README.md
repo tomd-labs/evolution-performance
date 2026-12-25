@@ -2,11 +2,17 @@
 
 ## Built for your next moment.
 
+![Evolution Performance product concept: a sports watch, a phone and color-coded wellness charts](docs/assets/evolution-performance-cover.jpg)
+
+*Illustrative product concept, not a screenshot or claim of live Garmin or Apple Health integration.*
+
 A personal wellness mentor designed to connect body metrics, habits and how you feel with your next activity, helping you prepare for everyday life with greater energy, focus and balance.
 
 Evolution Performance is an original, experimental offline analytics and preparation prototype. It brings together everyday wellness observations, explicit self-reports and upcoming activities without treating device readings as emotions or proof of causation. Cycling and fitness analytics remain a useful subset.
 
 ## Try it
+
+[Open the interactive wellness demo](https://tomd-labs.github.io/evolution-performance/demo/) — synthetic data, private browser-session reflection and no live device connection. The checked-in HTML below is the source for the hosted demo.
 
 [Static interactive demo (synthetic data only)](docs/demo/index.html). Download/open it locally, or serve the `docs/` directory as a GitHub Pages site to visit `/demo/`. It contains the local mentor form, session reflection and wellness graphs, with optional expandable cycling details. The checked-in demo is reproducible: `python3 -m scripts.generate_static_demo`.
 
@@ -116,11 +122,11 @@ No Garmin credentials, real health data, API keys or device identifiers are incl
 
 ## Project status
 
-Version 0.4: session-only before/after activity reflection, explicit JSON export and deletion of in-memory records, wellness-first glance and expandable cycling. Version 0.3 introduced structured local wellness JSON, explicit self-reports and activity context; interactive illustrative mentor with one transparent preparation suggestion, provenance/uncertainty and separate observation graphs. Cycling CSV, calendar completeness and standalone reports remain available. The prototype is rule-based: no live Garmin integration, no medical diagnosis, no trained emotion inference, no medication guidance and no validated prediction of outcomes.
+Version 0.5 public preview: refreshed wellness dashboard, original visual identity, and updated rights documentation. The separately packaged agent workflow is reserved for owner review; commercial rights remain with the rights holder. Live device integration is not implemented. Version 0.4:  session-only before/after activity reflection, explicit JSON export and deletion of in-memory records, wellness-first glance and expandable cycling. Version 0.3 introduced structured local wellness JSON, explicit self-reports and activity context; interactive illustrative mentor with one transparent preparation suggestion, provenance/uncertainty and separate observation graphs. Cycling CSV, calendar completeness and standalone reports remain available. The prototype is rule-based: no live Garmin integration, no medical diagnosis, no trained emotion inference, no medication guidance and no validated prediction of outcomes.
 
 ## Contributing
 
-Ideas, reproducible bug reports, experimental results and pull requests are welcome. Please use synthetic or appropriately authorized data, and explain the test evidence and limitations of changes. This is an early research project; no permissive redistribution license is granted at this stage.
+Ideas, reproducible bug reports, experimental results and pull requests are welcome. Please use synthetic or appropriately authorized data, and explain the test evidence and limitations of changes. This is an early research project; the rights holder retains all commercial rights. See [LICENSE](LICENSE) and [Rights and distribution](docs/licensing.md). No permissive redistribution license is granted.
 
 ## Contribute
 

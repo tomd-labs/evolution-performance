@@ -1,5 +1,11 @@
 # Release notes
 
+## v0.5.0 — Wellness dashboard visual refresh
+
+- Original vector mark, accessible icons and metric-family colors.
+- Updated illustrative cover and synthetic interactive demo; no live device integration.
+- Explicit rights and distribution documentation; commercial rights reserved.
+
 ## v0.4.0 — Prepare, reflect, learn (local session only)
 
 - Capture an explicitly chosen activity and before focus/energy ratings at preparation time; optionally record completion, preparation action choice and after-ratings.
