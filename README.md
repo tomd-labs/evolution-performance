@@ -1,6 +1,6 @@
 # Evolution Performance
 
-[Evolution Performance research overview — TOMD Labs](https://tomdlabs.com/research/evolution-performance/)
+[Evolution Performance research overview — TOMD Labs](https://tomdlabs.com/research/evolution-performance/) · [Research challenges](https://github.com/tomd-labs/evolution-performance/issues) · [Interactive wellness demo](https://tomd-labs.github.io/evolution-performance/demo/)
 
 ## Built for your next moment.
 
