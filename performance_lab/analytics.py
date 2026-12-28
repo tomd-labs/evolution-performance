@@ -31,8 +31,15 @@ def read_days(path: str | Path) -> list[Day]:
     with open(path, newline="", encoding="utf-8-sig") as stream:
         reader = csv.DictReader(stream)
         required = {"date", *METRICS}
-        if not reader.fieldnames or not required.issubset(reader.fieldnames):
-            raise ValueError("CSV must contain date and all six metric columns")
+        columns = set(reader.fieldnames or [])
+        missing = required - columns
+        if missing:
+            message = "Missing required CSV columns: " + ", ".join(sorted(missing))
+            # Keep accepting extra columns in otherwise valid exports.
+            unknown = columns - required
+            if unknown:
+                message += "; unknown extra columns: " + ", ".join(sorted(unknown))
+            raise ValueError(message)
         days = []
         seen = set()
         for line, row in enumerate(reader, start=2):
